@@ -86,7 +86,7 @@ const char* WIFI_SSID     = "K3NT0Z4K1";
 const char* WIFI_PASSWORD = "24681012";
 
 const char* SUPABASE_URL    = "https://squzvtpnluaqzzorgdnw.supabase.co";
-const char* SUPABASE_APIKEY = "sb_publishable_CQcRxggl6JVPVvPpJOzzsw_lvvstIoB";
+const char* SUPABASE_APIKEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InNxdXp2dHBubHVhcXp6b3JnZG53Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODQxMjIxMTEsImV4cCI6MjA5OTY5ODExMX0.lwV2AiGS7Snyv0rirQiKgFiDrfhhOvSDPpYcomJkOZs";
 
 // Must match an existing row's id in the `devices` table (uuid).
 const char* DEVICE_ID_UUID = "d97e313b-9b7e-4f22-bf9b-2a61da10e965";

@@ -11,62 +11,38 @@ import {
 } from 'chart.js';
 import '../styles/LineChart.css';
 
-// Plugin to draw vertical alert markers on the chart using provided indices
-const alertMarkerPlugin = {
-  id: 'alertMarkers',
-  beforeDatasetsDraw(chart, args, options) {
-    const indices = options?.indices || [];
-    if (!indices || indices.length === 0) return;
-    const ctx = chart.ctx;
-    const meta = chart.getDatasetMeta(0);
-    if (!meta || !meta.data) return;
-    const top = chart.chartArea.top;
-    const bottom = chart.chartArea.bottom;
-    ctx.save();
-    ctx.lineWidth = 1;
-    ctx.setLineDash([3, 4]);
-    indices.forEach((i) => {
-      const el = meta.data[i];
-      if (!el) return;
-      const x = el.x;
-      ctx.strokeStyle = options.color || 'rgba(220,38,38,0.9)';
-      ctx.beginPath();
-      ctx.moveTo(x, top);
-      ctx.lineTo(x, bottom);
-      ctx.stroke();
-      // small circle marker at top
-      ctx.fillStyle = options.color || 'rgba(220,38,38,0.9)';
-      ctx.beginPath();
-      ctx.arc(x, top + 6, 4, 0, Math.PI * 2);
-      ctx.fill();
-    });
-    ctx.restore();
-  },
-};
+ChartJS.register(CategoryScale, LinearScale, PointElement, LineElement, Tooltip, Legend, Filler);
 
-ChartJS.register(CategoryScale, LinearScale, PointElement, LineElement, Tooltip, Legend, Filler, alertMarkerPlugin);
+// Series whose label matches an entry here get plotted on the right axis
+// instead of the shared left axis. Add more labels here if another
+// parameter ever needs its own scale.
+const RIGHT_AXIS_LABELS = ['Air Quality'];
 
-export default function MultiLineChart({ labels, series, height = 340, alertIndices = [] }) {
-  // series: [{ label, values, color, unit }]
-  const hasData = series.some((s) => s.values.length > 0);
+export default function MultiLineChart({ labels, series = [], height = 320 }) {
+  const hasData = series.some((s) => s.values && s.values.length > 0);
 
   const data = {
     labels,
-    datasets: series.map((s) => ({
-      label: s.label,
-      data: s.values,
-      borderColor: s.color,
-      backgroundColor: `${s.color}22`,
-      borderWidth: 1.75,
-      pointRadius: 3,
-      pointHoverRadius: 4,
-      pointBackgroundColor: s.color,
-      pointBorderColor: s.color,
-      pointBorderWidth: 1,
-      pointStyle: 'circle',
-      fill: true,
-      tension: 0.25,
-    })),
+    datasets: series.map((s) => {
+      const onRightAxis = RIGHT_AXIS_LABELS.includes(s.label);
+      return {
+        label: s.label,
+        data: s.values,
+        borderColor: s.color,
+        backgroundColor: s.color,
+        fill: false,
+        borderWidth: 1.75,
+        pointRadius: 2.5,
+        pointHoverRadius: 4,
+        pointBackgroundColor: s.color,
+        pointBorderColor: s.color,
+        pointBorderWidth: 1,
+        pointStyle: 'circle',
+        tension: 0.25,
+        yAxisID: onRightAxis ? 'yRight' : 'yLeft',
+        unit: s.unit || '',
+      };
+    }),
   };
 
   const options = {
@@ -83,9 +59,8 @@ export default function MultiLineChart({ labels, series, height = 340, alertIndi
           pointStyle: 'circle',
           boxWidth: 7,
           boxHeight: 7,
+          color: '#475569',
           font: { size: 11.5, family: 'Inter' },
-          color: '#64748b',
-          padding: 16,
         },
       },
       tooltip: {
@@ -99,16 +74,11 @@ export default function MultiLineChart({ labels, series, height = 340, alertIndi
         bodyFont: { size: 11.5, family: 'Inter' },
         callbacks: {
           label: (ctx) => {
-            const s = series[ctx.datasetIndex];
-            return `${s.label}: ${ctx.parsed.y}${s.unit ?? ''}`;
+            const unit = ctx.dataset.unit || '';
+            return `${ctx.dataset.label}: ${ctx.parsed.y}${unit}`;
           },
         },
       },
-      // custom alert marker plugin options
-      alertMarkers: {
-        indices: alertIndices,
-        color: 'rgba(220,38,38,0.9)'
-      }
     },
     scales: {
       x: {
@@ -116,10 +86,31 @@ export default function MultiLineChart({ labels, series, height = 340, alertIndi
         ticks: { color: '#94a3b8', font: { size: 10.5, family: 'Inter' }, maxTicksLimit: 8 },
         border: { color: '#e2e8f0' },
       },
-      y: {
+      yLeft: {
+        type: 'linear',
+        position: 'left',
         grid: { color: '#f1f5f9' },
         ticks: { color: '#94a3b8', font: { size: 10.5, family: 'Inter' } },
         border: { display: false },
+        title: {
+          display: true,
+          text: 'Temp / Humidity / Heat Index',
+          color: '#94a3b8',
+          font: { size: 10.5, family: 'Inter' },
+        },
+      },
+      yRight: {
+        type: 'linear',
+        position: 'right',
+        grid: { drawOnChartArea: false },
+        ticks: { color: '#94a3b8', font: { size: 10.5, family: 'Inter' } },
+        border: { display: false },
+        title: {
+          display: true,
+          text: 'Air Quality (AQI)',
+          color: '#94a3b8',
+          font: { size: 10.5, family: 'Inter' },
+        },
       },
     },
   };
